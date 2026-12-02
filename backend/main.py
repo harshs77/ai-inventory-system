@@ -5,7 +5,7 @@ from contextlib import asynccontextmanager
 from database import connect_db, close_db
 from routes import products, alerts, sales, predictions
 from routes import buyers, expiry
-
+import os
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -39,6 +39,19 @@ app.include_router(predictions.router, prefix="/api/predictions", tags=["Predict
 app.include_router(buyers.router,      prefix="/api/buyers",      tags=["Buyers"])
 app.include_router(expiry.router,      prefix="/api/expiry",      tags=["Expiry"])
 
+origins = ["http://localhost:5173"]
+frontend_url = os.getenv("FRONTEND_URL")
+if frontend_url:
+    origins.append(frontend_url.rstrip("/"))
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=origins,
+    allow_origin_regex=r"https://.*\.vercel\.app",
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 @app.get("/")
 async def root():
